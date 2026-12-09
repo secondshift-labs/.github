@@ -7,8 +7,9 @@ name: review
 # 2. Set the REVIEW_MODEL repository variable, for example claude-opus-5-5.
 # 3. Set the REVIEW_ENABLED repository variable to "true".
 #
-# A pull request opened ready gets one round unasked. One opened as a draft gets it when it is
-# marked ready. Every round after that is asked for by adding the ai-review label.
+# A pull request opened ready, or marked ready later, gets a round unasked unless a bot opened it,
+# its branch is a release-please one, or its head was already reviewed. To ask for another round,
+# put the ai-review label back on or dispatch this workflow. A fork's pull request is never reviewed.
 on:
   workflow_dispatch:
     inputs:
@@ -36,6 +37,8 @@ jobs:
       model: ${{ vars.REVIEW_MODEL }}
       # A sticky round finds its review by this name, so it MUST NOT change once reviews exist.
       source: ai-review
+      # One review per pull request, edited in place each round, so the newest round is the one on top.
+      sticky: true
       provider: anthropic
       debug: ${{ vars.REVIEW_DEBUG == 'true' }}
     secrets:
